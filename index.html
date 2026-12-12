@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yash — Meet Dino</title>
+  <meta name="theme-color" content="#000000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+      --white: #fff;
+      --black: #000;
+      --pad: clamp(16px, 3vw, 40px);
+      --ease: cubic-bezier(.22, 1, .36, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      background: var(--black);
+      color: var(--white);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .hero {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    .hero__video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      display: block;
+      transition: transform 1.2s cubic-bezier(.65, 0, .35, 1);
+      will-change: transform;
+    }
+
+    .ui {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: calc(var(--pad) + env(safe-area-inset-top, 0px)) var(--pad) calc(var(--pad) + env(safe-area-inset-bottom, 0px));
+      pointer-events: none;
+    }
+    .ui a { pointer-events: auto; }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ---------- Pills ---------- */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--white);
+      color: var(--black);
+      border-radius: 999px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      transition: transform .2s ease, opacity .2s ease;
+    }
+    .pill:hover { transform: translateY(-1px); opacity: .9; }
+    .pill:active { transform: translateY(0) scale(.98); }
+    .pill:focus-visible, .nav a:focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 3px;
+    }
+
+    .pill--sm { height: 40px; padding: 0 22px; font-size: 14px; }
+    .pill--md { height: 52px; padding: 0 30px; font-size: 14px; letter-spacing: .06em; }
+
+    /* ---------- Top bar (shared by both views) ---------- */
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex: none;
+    }
+    .top__left { display: flex; align-items: center; gap: 14px; }
+
+    .clock {
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: .04em;
+      color: var(--white);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .nav { display: flex; align-items: center; gap: clamp(16px, 2.4vw, 34px); }
+    .nav__link {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: .12em;
+      color: var(--white);
+      opacity: .85;
+      transition: opacity .2s ease;
+    }
+    .nav__link:hover, .nav__link[aria-current="page"] { opacity: 1; }
+    .nav__link[aria-current="page"] { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1.5px; }
+
+    /* ---------- Views & page transition ---------- */
+    .views { position: relative; flex: 1; min-height: 0; }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      /* visible state: fade/slide in after the other view has left */
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity .7s ease .35s, transform .9s var(--ease) .35s, visibility 0s linear 0s;
+    }
+    .view--sub {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(26px);
+      transition: opacity .5s ease, transform .7s var(--ease), visibility 0s linear .7s;
+    }
+    .is-sub .view--home {
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-26px);
+      transition: opacity .5s ease, transform .7s var(--ease), visibility 0s linear .7s;
+    }
+    .is-about .view--about,
+    .is-work .view--work {
+      opacity: 1;
+      visibility: visible;
+      transform: none;
+      transition: opacity .7s ease .35s, transform .9s var(--ease) .35s, visibility 0s linear 0s;
+    }
+    .view--home { pointer-events: none; }
+
+    /* dino glides to the right to make room for the About text */
+    @media (min-width: 900px) {
+      .is-sub .hero__video { transform: translateX(24vw); }
+    }
+
+    .no-anim, .no-anim * { transition: none !important; }
+
+    /* ---------- Home view ---------- */
+    .bottom {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 24px;
+    }
+
+    .bottom__left { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      height: 32px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .16em;
+      color: var(--white);
+      background: rgba(255, 255, 255, .14);
+      border: 1px solid rgba(255, 255, 255, .28);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+    }
+
+    .headline {
+      font-size: clamp(34px, 6.4vw, 96px);
+      font-weight: 800;
+      line-height: .95;
+      letter-spacing: -0.035em;
+      text-transform: uppercase;
+      color: var(--white);
+    }
+    .headline span { display: block; }
+
+    .bottom__right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 22px;
+      text-align: right;
+    }
+    .desc {
+      font-size: 15px;
+      line-height: 1.5;
+      font-weight: 400;
+      color: rgba(255, 255, 255, .88);
+      max-width: 17em;
+      text-wrap: balance;
+    }
+
+    /* ---------- About view ---------- */
+    .about { display: flex; align-items: center; padding-top: 24px; }
+
+    .about__inner {
+      max-width: 620px;
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+    }
+    .about__inner::-webkit-scrollbar { display: none; }
+
+    .about__title {
+      font-size: clamp(40px, 6vw, 84px);
+      font-weight: 800;
+      line-height: .95;
+      letter-spacing: -0.035em;
+      margin-top: 8px;
+    }
+
+    .about__inner p {
+      font-size: clamp(15px, 1.25vw, 18px);
+      line-height: 1.6;
+      color: rgba(255, 255, 255, .88);
+    }
+    .about__inner p.about__tag {
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.01em;
+    }
+
+    /* staggered reveal of the About lines */
+    .about__inner > * {
+      flex-shrink: 0;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity .7s ease, transform .9s var(--ease);
+    }
+    .is-about .view--about .about__inner > *,
+    .is-work .view--work .about__inner > * {
+      opacity: 1;
+      transform: none;
+      transition-delay: calc(.45s + var(--i, 0) * .08s);
+    }
+
+    /* ---------- Work view ---------- */
+    .work__inner {
+      max-width: 640px;
+      padding-bottom: 28px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, .28) transparent;
+    }
+    .work__inner::-webkit-scrollbar { display: block; width: 6px; }
+    .work__inner::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .28); border-radius: 3px; }
+    .work__title {
+      font-size: clamp(32px, 4.4vw, 60px);
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.035em;
+      margin-top: 8px;
+    }
+    .work__inner p.work__explore {
+      font-weight: 700;
+      color: var(--white);
+      letter-spacing: -0.01em;
+    }
+    .project {
+      width: 100%;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, .22);
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .project__head { display: flex; align-items: baseline; gap: 12px; }
+    .project__num {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      color: rgba(255, 255, 255, .6);
+      font-variant-numeric: tabular-nums;
+    }
+    .project__title {
+      font-size: clamp(20px, 1.9vw, 26px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .project__tag {
+      display: inline-flex;
+      align-items: center;
+      height: 26px;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, .14);
+      border: 1px solid rgba(255, 255, 255, .28);
+    }
+    .work__inner p.project__tech {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: .01em;
+    }
+    @media (min-width: 721px) {
+      .work__inner {
+        -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+      }
+    }
+
+    /* ---------- Short viewports ---------- */
+    @media (max-height: 700px) and (min-width: 721px) {
+      .about__inner { gap: 12px; }
+      .about__title { font-size: clamp(36px, 5vw, 60px); }
+      .about__inner p { font-size: 15px; line-height: 1.5; }
+    }
+
+    /* ---------- Small screens ---------- */
+    @media (max-width: 720px) {
+      .top { flex-wrap: wrap; row-gap: 12px; }
+      .nav { margin-left: auto; gap: 14px; }
+      .nav__link { font-size: 12px; letter-spacing: .08em; }
+      .pill--sm { height: 36px; padding: 0 18px; font-size: 13px; }
+      .pill--md { height: 46px; padding: 0 24px; font-size: 13px; }
+      .bottom { flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 18px; }
+      .bottom__right { align-items: flex-start; text-align: left; gap: 16px; }
+      .desc { font-size: 14px; }
+      .headline { font-size: clamp(34px, 11vw, 56px); }
+
+      /* About sits on a frosted panel so it stays readable over the dino */
+      .about { align-items: flex-end; }
+      .about__inner {
+        max-width: none;
+        width: 100%;
+        max-height: 100%;
+        padding: 22px 20px;
+        border-radius: 24px;
+        background: rgba(0, 0, 0, .55);
+        -webkit-backdrop-filter: blur(18px);
+        backdrop-filter: blur(18px);
+        border: 1px solid rgba(255, 255, 255, .16);
+      }
+      .about__title { font-size: 40px; }
+      .work__title { font-size: 32px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pill, .hero__video, .view, .about__inner > * { transition-duration: .01s !important; transition-delay: 0s !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="hero" id="hero">
+    <video class="hero__video" src="dino-pingpong.mp4" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+
+    <div class="ui">
+      <header class="top">
+        <div class="top__left">
+          <a class="pill pill--sm" href="https://www.instagram.com/_.yash14__/" target="_blank" rel="noopener noreferrer">Yash</a>
+          <time class="clock" id="clock" aria-label="Local time">--:-- --</time>
+        </div>
+
+        <nav class="nav" aria-label="Primary">
+          <a class="nav__link" id="workLink" href="#work">WORK</a>
+          <a class="nav__link" id="aboutLink" href="#about">ABOUT</a>
+          <a class="nav__link" href="https://mail.google.com/mail/?view=cm&fs=1&to=rathodyash140@gmail.com" target="_blank" rel="noopener noreferrer">CONTACT</a>
+          <a class="pill pill--sm" href="https://ig.me/m/_.yash14__" target="_blank" rel="noopener noreferrer">SAY HELLO</a>
+        </nav>
+      </header>
+
+      <div class="views">
+        <!-- HOME -->
+        <section class="view view--home bottom" id="viewHome" aria-label="Home">
+          <div class="bottom__left">
+            <span class="badge">YOUR FRIENDLY DINO</span>
+            <h1 class="headline">
+              <span>LESS BORING.</span>
+              <span>MORE ROARING.</span>
+              <span>MEET DINO.</span>
+            </h1>
+          </div>
+
+          <div class="bottom__right">
+            <p class="desc">Fluffy fur, tiny teeth, and a curious gaze ready to brighten up your screen all day.</p>
+            <a class="pill pill--md" href="https://www.linkedin.com/in/yash-rathod1407/" target="_blank" rel="noopener noreferrer">MEET YOUR DINO</a>
+          </div>
+        </section>
+
+        <!-- ABOUT -->
+        <section class="view view--sub view--about about" id="viewAbout" aria-label="About me">
+          <div class="about__inner" id="aboutInner">
+            <a class="pill pill--sm" href="#home" style="--i:0">← BACK</a>
+            <h2 class="about__title" style="--i:1">About Me</h2>
+            <p style="--i:2">Hi, I'm Yash Rathod, an aspiring Computer Engineer with a passion for technology, problem-solving, and continuous learning.</p>
+            <p style="--i:3">I'm interested in Python, Artificial Intelligence, Machine Learning, and Full-Stack Web Development. I enjoy exploring new technologies, building creative projects, and turning ideas into practical solutions.</p>
+            <p style="--i:4">I'm constantly working on improving my technical skills through hands-on projects, experimenting with new tools, and learning by building. I believe in staying curious, embracing challenges, and growing a little every day.</p>
+            <p style="--i:5">My goal is to become a skilled software developer, contribute to meaningful projects, and create technology that makes a difference.</p>
+            <p class="about__tag" style="--i:6">Always learning. Always building. Always growing.</p>
+          </div>
+        </section>
+
+        <!-- WORK -->
+        <section class="view view--sub view--work about" id="viewWork" aria-label="My work">
+          <div class="about__inner work__inner" id="workInner">
+            <a class="pill pill--sm" href="#home" style="--i:0">← BACK</a>
+            <h2 class="work__title" style="--i:1">Turning Ideas Into Digital Experiences.</h2>
+            <p style="--i:2">Welcome to my creative space! I'm Yash Rathod, an aspiring software developer passionate about building modern websites and practical digital solutions.</p>
+            <p style="--i:3">I enjoy working on projects that bring ideas to life, from business websites and personal portfolios to technology-driven applications.</p>
+            <p style="--i:4">Here are some of the projects I've developed, the ideas behind them, and the work I've put into making them happen.</p>
+            <p class="work__explore" style="--i:5">Explore my work.</p>
+
+            <article class="project" style="--i:6">
+              <div class="project__head"><span class="project__num">01.</span><h3 class="project__title">Cafe 2020 – Restaurant Website</h3></div>
+              <span class="project__tag">Client project</span>
+              <p>A modern restaurant website created to establish an online presence for a café. The project includes a frontend built with TypeScript and a Vite-based setup.</p>
+              <p class="project__tech">Technologies: TypeScript, Vite</p>
+            </article>
+
+            <article class="project" style="--i:7">
+              <div class="project__head"><span class="project__num">02.</span><h3 class="project__title">Shalmali – Personal Portfolio</h3></div>
+              <span class="project__tag">Client project</span>
+              <p>A creative portfolio website designed to showcase a product designer's personality, creative work, artwork, and professional profile.</p>
+              <p class="project__tech">Technology: CSS, HTML, JavaScript</p>
+            </article>
+
+            <article class="project" style="--i:8">
+              <div class="project__head"><span class="project__num">03.</span><h3 class="project__title">Smart Hospital Queue &amp; Bed Management System</h3></div>
+              <p>An academic software project focused on hospital queue and bed management, intended to help organize patient flow and hospital resources.</p>
+              <p class="project__tech">Technology: PHP</p>
+            </article>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      /* ----- live clock ----- */
+      var el = document.getElementById('clock');
+      function tick() {
+        var now = new Date();
+        el.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true });
+        el.setAttribute('datetime', now.toTimeString().slice(0, 8));
+        setTimeout(tick, 1000 - now.getMilliseconds());
+      }
+      tick();
+
+      /* ----- Home <-> About (hash routed, animated) ----- */
+      var hero = document.getElementById('hero');
+      var home = document.getElementById('viewHome');
+      var about = document.getElementById('viewAbout');
+      var work = document.getElementById('viewWork');
+      var aboutInner = document.getElementById('aboutInner');
+      var workInner = document.getElementById('workInner');
+      var aboutLink = document.getElementById('aboutLink');
+      var workLink = document.getElementById('workLink');
+
+      function setView(el, active) {
+        el.inert = !active;
+        el.setAttribute('aria-hidden', String(!active));
+      }
+
+      function route() {
+        var h = location.hash;
+        var isAbout = h === '#about';
+        var isWork = h === '#work';
+        hero.classList.toggle('is-sub', isAbout || isWork);
+        hero.classList.toggle('is-about', isAbout);
+        hero.classList.toggle('is-work', isWork);
+        setView(home, !isAbout && !isWork);
+        setView(about, isAbout);
+        setView(work, isWork);
+        aboutLink.toggleAttribute('aria-current', isAbout);
+        workLink.toggleAttribute('aria-current', isWork);
+        if (isAbout) aboutLink.setAttribute('aria-current', 'page');
+        if (isWork) workLink.setAttribute('aria-current', 'page');
+        document.title = isAbout ? 'About — Yash' : isWork ? 'Work — Yash' : 'Yash — Meet Dino';
+        if (isAbout) aboutInner.scrollTop = 0;
+        if (isWork) workInner.scrollTop = 0;
+      }
+
+      hero.classList.add('no-anim');   // no animation on first paint
+      route();
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { hero.classList.remove('no-anim'); });
+      });
+
+      window.addEventListener('hashchange', route);
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && (location.hash === '#about' || location.hash === '#work')) location.hash = '#home';
+      });
+
+      /* ----- keep the video playing ----- */
+      var v = document.querySelector('.hero__video');
+      var p = v.play();
+      if (p && p.catch) p.catch(function () {
+        document.addEventListener('pointerdown', function () { v.play(); }, { once: true });
+      });
+    })();
+  </script>
+</body>
+</html>
