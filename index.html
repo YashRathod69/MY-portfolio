@@ -319,6 +319,37 @@
       color: var(--white);
       letter-spacing: .01em;
     }
+    .work__inner p.project__label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, .6);
+      margin-top: 4px;
+    }
+    .project__list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .project__list li {
+      position: relative;
+      padding-left: 18px;
+      font-size: clamp(15px, 1.25vw, 18px);
+      line-height: 1.5;
+      color: rgba(255, 255, 255, .88);
+    }
+    .project__list li::before {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: .6em;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--white);
+    }
     @media (min-width: 721px) {
       .work__inner {
         -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
@@ -331,6 +362,7 @@
       .about__inner { gap: 12px; }
       .about__title { font-size: clamp(36px, 5vw, 60px); }
       .about__inner p { font-size: 15px; line-height: 1.5; }
+      .project__list li { font-size: 15px; }
     }
 
     /* ---------- Small screens ---------- */
@@ -428,21 +460,36 @@
             <p class="work__explore" style="--i:5">Explore my work.</p>
 
             <article class="project" style="--i:6">
-              <div class="project__head"><span class="project__num">01.</span><h3 class="project__title">Cafe 2020 – Restaurant Website</h3></div>
+              <div class="project__head"><span class="project__num">01.</span><h3 class="project__title">Amaze – Amazon Price Tracker</h3></div>
+              <p>A web application that helps users track Amazon product prices and stock availability over time. Users can monitor price history, set price alerts, and receive email notifications when prices drop or products become available.</p>
+              <p class="project__label">Key features</p>
+              <ul class="project__list">
+                <li>Product tracking using URL or ASIN.</li>
+                <li>Price history charts.</li>
+                <li>Price-watch thresholds.</li>
+                <li>Email notifications.</li>
+                <li>Amazon best-sellers and today's deals.</li>
+                <li>Scheduled scraping and user authentication.</li>
+              </ul>
+              <p class="project__tech">Tech stack: Python, Django, Celery, Supabase, HTML, CSS, JavaScript, BeautifulSoup, Requests and Selenium.</p>
+            </article>
+
+            <article class="project" style="--i:7">
+              <div class="project__head"><span class="project__num">02.</span><h3 class="project__title">Cafe 2020 – Restaurant Website</h3></div>
               <span class="project__tag">Client project</span>
               <p>A modern restaurant website created to establish an online presence for a café. The project includes a frontend built with TypeScript and a Vite-based setup.</p>
               <p class="project__tech">Technologies: TypeScript, Vite</p>
             </article>
 
-            <article class="project" style="--i:7">
-              <div class="project__head"><span class="project__num">02.</span><h3 class="project__title">Shalmali – Personal Portfolio</h3></div>
+            <article class="project" style="--i:8">
+              <div class="project__head"><span class="project__num">03.</span><h3 class="project__title">Shalmali – Personal Portfolio</h3></div>
               <span class="project__tag">Client project</span>
               <p>A creative portfolio website designed to showcase a product designer's personality, creative work, artwork, and professional profile.</p>
               <p class="project__tech">Technology: CSS, HTML, JavaScript</p>
             </article>
 
-            <article class="project" style="--i:8">
-              <div class="project__head"><span class="project__num">03.</span><h3 class="project__title">Smart Hospital Queue &amp; Bed Management System</h3></div>
+            <article class="project" style="--i:9">
+              <div class="project__head"><span class="project__num">04.</span><h3 class="project__title">Smart Hospital Queue &amp; Bed Management System</h3></div>
               <p>An academic software project focused on hospital queue and bed management, intended to help organize patient flow and hospital resources.</p>
               <p class="project__tech">Technology: PHP</p>
             </article>
